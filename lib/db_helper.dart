@@ -156,6 +156,36 @@ class DBHelper {
         "reference": "Lamentations 3:22–23"
       },
       {
+        "emotion": "Anger",
+        "text": "Refrain from anger and turn from wrath; do not fret—it leads only to evil.",
+        "reference": "Psalm 37:8"
+      },
+      {
+        "emotion": "Anger",
+        "text": "But now you must also rid yourselves of all such things as these: anger, rage, malice, slander, and filthy language from your lips.",
+        "reference": "Colossians 3:8"
+      },
+      {
+        "emotion": "Anger",
+        "text": "A gentle answer turns away wrath, but a harsh word stirs up anger.",
+        "reference": "Proverbs 15:1"
+      },
+      {
+        "emotion": "Gratitude",
+        "text": "The Lord has done it this very day; let us rejoice today and be glad.",
+        "reference": "Psalm 118:24"
+      },
+      {
+        "emotion": "Gratitude",
+        "text": "Give thanks to the Lord, for he is good; his love endures forever.",
+        "reference": "Psalm 107:1"
+      },
+      {
+        "emotion": "Gratitude",
+        "text": "Rejoice always, pray continually, give thanks in all circumstances; for this is God’s will for you in Christ Jesus.",
+        "reference": "Thessalonians 5:16–18"
+      },
+      {
         "emotion": "General",
         "text": "Trust in the Lord with all your heart and lean not on your own understanding.",
         "reference": "Proverbs 3:5"
