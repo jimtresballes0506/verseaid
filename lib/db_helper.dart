@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'models/verse.dart';
+import 'models/feedback.dart';
 
 
 class DBHelper {
@@ -39,6 +40,14 @@ class DBHelper {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         text TEXT,
         reference TEXT
+      )
+    ''');
+
+    await db.execute(''' 
+      CREATE TABLE feedback (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        feedbackText TEXT,
+        timestamp TEXT
       )
     ''');
 
@@ -215,6 +224,20 @@ class DBHelper {
     for (var verse in verses) {
       await db.insert("verses", verse);
     }
+  }
+
+  static Future<void> saveFeedback(Feedback feedback) async {
+    final db = await database;
+    await db.insert('feedback', feedback.toMap());
+  }
+  
+  static Future<List<Feedback>> getFeedback() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('feedback');
+
+    return List.generate(maps.length, (i) {
+      return Feedback.fromMap(maps[i]);
+    });
   }
 
   // ✅ Get verses by emotion

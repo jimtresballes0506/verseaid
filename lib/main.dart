@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'db_helper.dart';
 import 'models/verse.dart';
+import 'feedback_page.dart';
 import 'services/chat_brain.dart';
 
 
@@ -106,6 +107,7 @@ class _MainPageState extends State<MainPage> {
         savedVerses: savedVerses,
         onDeleteVerse: _deleteVerse,
       ),
+      const FeedbackPage(),
     ];
 
     return Scaffold(
@@ -160,6 +162,10 @@ class _MainPageState extends State<MainPage> {
         BottomNavigationBarItem(
           icon: Icon(Icons.bookmark_rounded, size: 26),
           label: "Saved",
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.feedback, size: 26),
+          label: "Feedback",
         ),
       ],
     ),
@@ -656,7 +662,15 @@ class SavedVersesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Saved Verses"), centerTitle: true),
+      appBar: AppBar(
+        title: const Text(
+          "Saved Verses",
+          style: TextStyle(
+            fontWeight: FontWeight.bold, // Makes the title bold
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: VerseAidBackground(
       child: savedVerses.isEmpty
           ? const Center(
