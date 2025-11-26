@@ -4,12 +4,14 @@ class Verse {
   final String? emotion;
   final String text;
   final String reference;
+  final String? videoUrl;
 
   Verse({
     this.id,
     this.emotion,
     required this.text,
     required this.reference,
+    this.videoUrl,
   });
 
   factory Verse.fromMap(Map<String, dynamic> map) {
@@ -18,6 +20,7 @@ class Verse {
       emotion: map['emotion'] as String?,
       text: map['text'] as String,
       reference: map['reference'] as String,
+      videoUrl: map['video_url'] as String?,
     );
   }
 
@@ -27,6 +30,7 @@ class Verse {
       'emotion': emotion,
       'text': text,
       'reference': reference,
+      'video_url': videoUrl,
     };
   }
 }

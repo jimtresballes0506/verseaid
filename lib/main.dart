@@ -7,6 +7,7 @@ import 'db_helper.dart';
 import 'models/verse.dart';
 import 'feedback_page.dart';
 import 'services/chat_brain.dart';
+import 'package:verseaid/verse_video_player.dart';
 
 
 class VerseAidBackground extends StatelessWidget {
@@ -154,10 +155,6 @@ class _MainPageState extends State<MainPage> {
         BottomNavigationBarItem(
           icon: Icon(Icons.home_rounded, size: 26),
           label: "Home",
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.auto_awesome, size: 26), // more meaningful icon
-          label: "Chat",
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.bookmark_rounded, size: 26),
@@ -515,121 +512,124 @@ Widget build(BuildContext context) {
                       // 📖 Verse display card
                       if (currentVerse != null)
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 400),
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.05),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: Card(
-                            key: ValueKey(currentVerse),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(25),
+                        duration: const Duration(milliseconds: 400),
+                        transitionBuilder: (child, animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.05),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: child,
                             ),
-                            elevation: 10,
-                            color: Colors.white.withOpacity(0.97),
-                            shadowColor: Colors.blueGrey[200],
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    "Your verse for this moment",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.blueGrey[600],
-                                    ),
+                          );
+                        },
+                        child: Card(
+                          key: ValueKey(currentVerse),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          elevation: 10,
+                          color: Colors.white.withOpacity(0.97),
+                          shadowColor: Colors.blueGrey[200],
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  "Your verse for this moment",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.blueGrey[600],
                                   ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    '"${currentVerse!.text}"',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontStyle: FontStyle.italic,
-                                      height: 1.6,
-                                      color: Colors.black87,
-                                    ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  '"${currentVerse!.text}"',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontStyle: FontStyle.italic,
+                                    height: 1.6,
+                                    color: Colors.black87,
                                   ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    "- ${currentVerse!.reference}",
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: Colors.blueAccent,
-                                    ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  "- ${currentVerse!.reference}",
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Colors.blueAccent,
                                   ),
-                                  const SizedBox(height: 16),
+                                ),
+                                const SizedBox(height: 16),
 
-                                  // 🔘 Buttons: Copy, Share, Save
-                                  Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    children: [
-                                      ElevatedButton.icon(
-                                        onPressed: () {
-                                          Clipboard.setData(
-                                            ClipboardData(
-                                              text:
-                                                  "${currentVerse!.text} - ${currentVerse!.reference}",
-                                            ),
-                                          );
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            const SnackBar(
-                                              content: Text("Verse copied!"),
-                                            ),
-                                          );
-                                        },
-                                        icon: const Icon(Icons.copy),
-                                        label: const Text("Copy"),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.blueAccent,
-                                          foregroundColor: Colors.white,
-                                        ),
+                                // Check if there's a video URL and display the player if available
+                                if (currentVerse!.videoUrl != null && currentVerse!.videoUrl!.isNotEmpty)
+                                // Wrap the VideoPlayerScreen with a Container/SizedBox to fix height
+                                Container(
+                                  height: 500, // Adjust this height to your preference
+                                  child: VideoPlayerScreen(videoUrl: currentVerse!.videoUrl!),
+                                ),
+
+                                // 🔘 Buttons: Copy, Share, Save
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    ElevatedButton.icon(
+                                      onPressed: () {
+                                        Clipboard.setData(
+                                          ClipboardData(
+                                            text: "${currentVerse!.text} - ${currentVerse!.reference}",
+                                          ),
+                                        );
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text("Verse copied!")),
+                                        );
+                                      },
+                                      icon: const Icon(Icons.copy),
+                                      label: const Text("Copy"),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blueAccent,
+                                        foregroundColor: Colors.white,
                                       ),
-                                      ElevatedButton.icon(
-                                        onPressed: () {
-                                          Share.share(
-                                            "${currentVerse!.text} - ${currentVerse!.reference}",
-                                          );
-                                        },
-                                        icon: const Icon(Icons.share),
-                                        label: const Text("Share"),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.green,
-                                          foregroundColor: Colors.white,
-                                        ),
+                                    ),
+                                    ElevatedButton.icon(
+                                      onPressed: () {
+                                        Share.share("${currentVerse!.text} - ${currentVerse!.reference}");
+                                      },
+                                      icon: const Icon(Icons.share),
+                                      label: const Text("Share"),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.green,
+                                        foregroundColor: Colors.white,
                                       ),
-                                      ElevatedButton.icon(
-                                        onPressed: _saveVerse,
-                                        icon: const Icon(Icons.bookmark_add),
-                                        label: const Text("Save"),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.orangeAccent,
-                                          foregroundColor: Colors.white,
-                                        ),
+                                    ),
+                                    ElevatedButton.icon(
+                                      onPressed: _saveVerse,
+                                      icon: const Icon(Icons.bookmark_add),
+                                      label: const Text("Save"),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.orangeAccent,
+                                        foregroundColor: Colors.white,
                                       ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ),
+                      )
+
                     ],
                   ),
                 ),
