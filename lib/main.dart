@@ -103,7 +103,6 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     final pages = [
       HomePage(onSaveVerse: _addVerse),
-      const ChatPage(),
       SavedVersesPage(
         savedVerses: savedVerses,
         onDeleteVerse: _deleteVerse,
@@ -241,7 +240,6 @@ class _HomePageState extends State<HomePage> {
   String detectEmotion(String input) {
   final text = input.toLowerCase();
 
-  // Add as many emotions & keywords as you want here
   final Map<String, List<String>> emotionKeywords = {
     "Sadness": [
       "sad", "cry", "crying", "alone", "lonely", "depressed",
@@ -264,10 +262,6 @@ class _HomePageState extends State<HomePage> {
     "Gratitude": [
       "thank you", "grateful", "thankful", "blessed", "appreciate"
     ],
-    // Add more later ↓
-    // "Love": [...],
-    // "Joy": [...],
-    // "Confusion": [...],
   };
 
   // Score each emotion by counting keyword hits
@@ -347,7 +341,7 @@ Widget build(BuildContext context) {
       padding: const EdgeInsets.all(20),
       child: Stack(
         children: [
-          // ✝️ Subtle cross watermark for faith-inspired background
+          
           Align(
             alignment: Alignment.center,
             child: Opacity(
@@ -572,9 +566,9 @@ Widget build(BuildContext context) {
 
                                 // Check if there's a video URL and display the player if available
                                 if (currentVerse!.videoUrl != null && currentVerse!.videoUrl!.isNotEmpty)
-                                // Wrap the VideoPlayerScreen with a Container/SizedBox to fix height
+                                
                                 Container(
-                                  height: 500, // Adjust this height to your preference
+                                  height: 500,
                                   child: VideoPlayerScreen(videoUrl: currentVerse!.videoUrl!),
                                 ),
 
@@ -666,7 +660,7 @@ class SavedVersesPage extends StatelessWidget {
         title: const Text(
           "Saved Verses",
           style: TextStyle(
-            fontWeight: FontWeight.bold, // Makes the title bold
+            fontWeight: FontWeight.bold,
           ),
         ),
         centerTitle: true,
@@ -737,196 +731,3 @@ class SavedVersesPage extends StatelessWidget {
 
 
 // ----------------- CHAT PAGE -----------------
-class ChatPage extends StatefulWidget {
-  const ChatPage({super.key});
-
-  @override
-  State<ChatPage> createState() => _ChatPageState();
-}
-
-class _ChatPageState extends State<ChatPage> {
-  final TextEditingController _controller = TextEditingController();
-  final List<Map<String, String>> messages = [];
-
-  String? _lastEmotion;
-  int _emotionTurnCount = 0;
-
-
-  void _sendMessage() {
-    final text = _controller.text.trim();
-    if (text.isEmpty) return;
-
-    setState(() {
-      messages.add({"sender": "user", "text": text});
-      _controller.clear();
-    });
-
-    _getBotResponse(text);
-  }
-
-  void _getBotResponse(String input) {
-  final emotion = detectEmotion(input);
-
-  if (emotion != _lastEmotion) {
-    _lastEmotion = emotion;
-    _emotionTurnCount = 0;
-  }
-
-  final reply = generateDeepReply(input, emotion, _emotionTurnCount);
-  _emotionTurnCount++;
-
-  Future.delayed(const Duration(milliseconds: 600), () {
-    setState(() {
-      messages.add({"sender": "bot", "text": reply});
-    });
-  });
-}
-
-
-  @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    appBar: AppBar(
-      title: const Text(
-        "Chat with VerseAid",
-        style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
-      ),
-      backgroundColor: Colors.white,
-      centerTitle: true,
-      elevation: 1,
-      iconTheme: const IconThemeData(color: Colors.black87),
-    ),
-    body: VerseAidBackground(
-    child: Column(
-      children: [
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(12),
-            itemCount: messages.length,
-            itemBuilder: (context, index) {
-              final msg = messages[index];
-              final isUser = msg["sender"] == "user";
-
-              return Row(
-                mainAxisAlignment:
-                    isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!isUser)
-                    const CircleAvatar(
-                      backgroundColor: Colors.white,
-                      radius: 18,
-                      backgroundImage:
-                          AssetImage('assets/images/verseaid_avatar.jpg'),
-                    ),
-                  Flexible(
-                    child: Container(
-                      margin: EdgeInsets.only(
-                        top: 8,
-                        left: isUser ? 50 : 10,
-                        right: isUser ? 10 : 50,
-                      ),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        gradient: isUser
-                            ? const LinearGradient(
-                                colors: [
-                                  Color(0xFF89F7FE),
-                                  Color(0xFF66A6FF),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              )
-                            : const LinearGradient(
-                                colors: [
-                                  Color(0xFFFFFFFF),
-                                  Color(0xFFF9F9F9),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                        borderRadius: BorderRadius.only(
-                          topLeft: const Radius.circular(16),
-                          topRight: const Radius.circular(16),
-                          bottomLeft: isUser
-                              ? const Radius.circular(16)
-                              : const Radius.circular(0),
-                          bottomRight: isUser
-                              ? const Radius.circular(0)
-                              : const Radius.circular(16),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
-                            blurRadius: 6,
-                            offset: const Offset(2, 3),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        msg["text"]!,
-                        style: TextStyle(
-                          color: isUser ? Colors.white : Colors.black87,
-                          fontSize: 15,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isUser)
-                    const Padding(
-                      padding: EdgeInsets.only(left: 8.0),
-                      child: CircleAvatar(
-                        backgroundColor: Colors.white,
-                        radius: 18,
-                        backgroundImage:
-                            AssetImage('assets/images/user_avatar.jpg'),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 6,
-                offset: Offset(0, -2),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  decoration: const InputDecoration(
-                    hintText: "Type your message...",
-                    border: InputBorder.none,
-                  ),
-                  onSubmitted: (_) => _sendMessage(),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.send, color: Colors.blueAccent),
-                onPressed: _sendMessage,
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  ),
-
-  );
-}
-}
