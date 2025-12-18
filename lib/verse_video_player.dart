@@ -22,7 +22,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         setState(() {
           _isPlayerInitialized = true;
         });
-        _controller.play(); // Auto-play when the video is loaded
+        _controller.play();
       });
   }
 

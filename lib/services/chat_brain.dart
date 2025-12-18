@@ -47,7 +47,6 @@ String detectEmotion(String input) {
   return bestEmotion;
 }
 
-// 🗣️ First response set
 final Map<String, List<String>> firstReplies = {
   "Sadness": [
     "I’m really sorry you’re feeling this way. Psalm 34:18 says, “The Lord is close to the brokenhearted.” 💙",
@@ -73,7 +72,6 @@ final Map<String, List<String>> firstReplies = {
   ],
 };
 
-// ❓ Follow-up questions
 final Map<String, List<String>> followUpQuestions = {
   "Sadness": [
     "If you’re comfortable, what do you think is weighing you down the most right now?",
@@ -99,7 +97,6 @@ final Map<String, List<String>> followUpQuestions = {
   ],
 };
 
-// 🌿 Deeper comfort replies
 final Map<String, List<String>> deeperReplies = {
   "Sadness": [
     "It’s okay if you don’t have the strength right now. God can hold you when you feel like you can’t hold yourself together.",
@@ -127,7 +124,6 @@ final Map<String, List<String>> deeperReplies = {
 String generateDeepReply(String userInput, String emotion, int step) {
   final text = userInput.toLowerCase();
 
-  // gently redirect off-topic conversations
   if (text.contains("math") ||
       text.contains("calculate") ||
       text.contains("politics") ||

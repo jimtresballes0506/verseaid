@@ -40,7 +40,8 @@ class DBHelper {
       CREATE TABLE saved_verses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         text TEXT,
-        reference TEXT
+        reference TEXT,
+        video_url TEXT
       )
     ''');
 
@@ -52,7 +53,7 @@ class DBHelper {
       )
     ''');
 
-    await _seedVerses(db); // ✅ seed only if empty
+    await _seedVerses(db); 
   }
 
   static Future<void> _seedVerses(Database db) async {
@@ -60,7 +61,7 @@ class DBHelper {
       await db.rawQuery("SELECT COUNT(*) FROM verses"),
     );
 
-    if (count != null && count > 0) return; // already has data → skip
+    if (count != null && count > 0) return; 
 
     final verses = [
       {
@@ -273,7 +274,7 @@ class DBHelper {
     });
   }
 
-  // ✅ Get verses by emotion
+  
 static Future<List<Verse>> getVersesByEmotion(String emotion) async {
   final db = await database;
   final maps = await db.query(
@@ -284,16 +285,15 @@ static Future<List<Verse>> getVersesByEmotion(String emotion) async {
   return maps.map((map) => Verse.fromMap(map)).toList();
 }
 
-// ✅ Save a verse
 static Future<void> saveVerse(Verse verse) async {
   final db = await database;
   await db.insert("saved_verses", {
     "text": verse.text,
     "reference": verse.reference,
+    "video_url": verse.videoUrl,
   });
 }
 
-// ✅ Get saved verses
 static Future<List<Verse>> getSavedVerses() async {
   final db = await database;
   final maps = await db.query("saved_verses", orderBy: "id DESC");
@@ -302,13 +302,12 @@ static Future<List<Verse>> getSavedVerses() async {
           id: map['id'] as int?,                 // cast to int?
           emotion: "Saved",                      // string is fine
           text: map['text'] as String,           // cast to String
-          reference: map['reference'] as String, // cast to String
+          reference: map['reference'] as String,
+          videoUrl: map['video_url'] as String?,
         ))
     .toList();
 }
 
-
-  // ✅ Delete saved verse
   static Future<void> deleteVerse(int id) async {
     final db = await database;
     await db.delete("saved_verses", where: "id = ?", whereArgs: [id]);

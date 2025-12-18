@@ -5,8 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'db_helper.dart';
 import 'models/verse.dart';
-import 'feedback_page.dart';
-import 'services/chat_brain.dart';
+import 'feedback_page.dart';  
 import 'package:verseaid/verse_video_player.dart';
 
 
@@ -235,9 +234,10 @@ class _EmotionEmojiButton extends StatelessWidget {
 
 class _HomePageState extends State<HomePage> {
   final TextEditingController _controller = TextEditingController();
+  String? _selectedEmotion;
   Verse? currentVerse;
 
-  String detectEmotion(String input) {
+  String? detectEmotion(String input) {
   final text = input.toLowerCase();
 
   final Map<String, List<String>> emotionKeywords = {
@@ -264,8 +264,7 @@ class _HomePageState extends State<HomePage> {
     ],
   };
 
-  // Score each emotion by counting keyword hits
-  String bestEmotion = "General";
+  String? bestEmotion;
   int bestScore = 0;
 
   emotionKeywords.forEach((emotion, keywords) {
@@ -282,21 +281,52 @@ class _HomePageState extends State<HomePage> {
     }
   });
 
+  // ❌ No keyword matched → return null
+  if (bestScore == 0) return null;
+
   return bestEmotion;
 }
 
 
+
   void _getVerse() async {
-    final emotion = detectEmotion(_controller.text);
+    final hasText = _controller.text.trim().isNotEmpty;
+    final hasEmoji = _selectedEmotion != null;
+
+    // ❌ No emoji + no text
+    if (!hasText && !hasEmoji) {
+      setState(() => currentVerse = null);
+      return;
+    }
+
+    // 🎯 Priority: emoji > keyword detection
+    final emotion = hasEmoji
+        ? _selectedEmotion
+        : detectEmotion(_controller.text);
+
+    // ❌ Text exists but NO keyword matched
+    if (emotion == null) {
+      setState(() => currentVerse = null);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Try expressing a feeling or tap an emoji 🙏"),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      return;
+    }
+
     final list = await DBHelper.getVersesByEmotion(emotion);
 
     if (list.isNotEmpty) {
-      final verse = list[Random().nextInt(list.length)];
       setState(() {
-        currentVerse = verse;
+        currentVerse = list[Random().nextInt(list.length)];
       });
     }
   }
+
 
   void _saveVerse() {
     if (currentVerse != null) {
@@ -385,7 +415,6 @@ Widget build(BuildContext context) {
                       ),
                       const SizedBox(height: 24),
 
-                      // 🧩 Card: input + emojis + button
                       Card(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(22),
@@ -413,24 +442,26 @@ Widget build(BuildContext context) {
 
                               // 📝 Emotion input
                               TextField(
-                                controller: _controller,
-                                maxLines: 3,
-                                decoration: InputDecoration(
-                                  hintText: "Type anything that’s on your heart…",
-                                  prefixIcon: const Icon(
-                                    Icons.favorite,
-                                    color: Colors.pinkAccent,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey[100],
+                              controller: _controller,
+                              maxLines: 3,
+                              onChanged: (_) {
+                                setState(() {}); // 🔑 forces rebuild
+                              },
+                              decoration: InputDecoration(
+                                hintText: "Type anything that’s on your heart…",
+                                prefixIcon: const Icon(
+                                  Icons.favorite,
+                                  color: Colors.pinkAccent,
                                 ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                filled: true,
+                                fillColor: Colors.grey[100],
                               ),
+                            ),
                               const SizedBox(height: 12),
 
-                              // 😀 Quick emoji emotions
                               SingleChildScrollView(
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
@@ -438,53 +469,79 @@ Widget build(BuildContext context) {
                                     _EmotionEmojiButton(
                                       emoji: "😢",
                                       label: "Sad",
-                                      onTap: () => _getVerseForEmotion("Sadness"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Sadness";
+                                        });
+                                        _getVerseForEmotion("Sadness");
+                                      },
                                     ),
                                     _EmotionEmojiButton(
                                       emoji: "😰",
                                       label: "Anxious",
-                                      onTap: () => _getVerseForEmotion("Anxiety"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Anxiety";
+                                        });
+                                        _getVerseForEmotion("Anxiety");
+                                      },
                                     ),
                                     _EmotionEmojiButton(
                                       emoji: "😨",
                                       label: "Afraid",
-                                      onTap: () => _getVerseForEmotion("Fear"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Fear";
+                                        });
+                                        _getVerseForEmotion("Fear");
+                                      },
                                     ),
                                     _EmotionEmojiButton(
                                       emoji: "💔",
                                       label: "Hopeless",
-                                      onTap: () => _getVerseForEmotion("Hopelessness"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Hopelessness";
+                                        });
+                                        _getVerseForEmotion("Hopelessness");
+                                      },
                                     ),
                                     _EmotionEmojiButton(
                                       emoji: "😡",
                                       label: "Angry",
-                                      onTap: () => _getVerseForEmotion("Anger"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Anger";
+                                        });
+                                        _getVerseForEmotion("Anger");
+                                      },
                                     ),
                                     _EmotionEmojiButton(
                                       emoji: "🙏",
                                       label: "Grateful",
-                                      onTap: () => _getVerseForEmotion("Gratitude"),
+                                      onTap: () {
+                                        setState(() {
+                                          _selectedEmotion = "Gratitude";
+                                        });
+                                        _getVerseForEmotion("Gratitude");
+                                      },
                                     ),
                                   ],
                                 ),
                               ),
                               const SizedBox(height: 16),
 
-                              // 🔍 Get Verse button
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton(
-                                  onPressed: _getVerse,
+                                  onPressed: (_controller.text.trim().isEmpty && _selectedEmotion == null)
+                                      ? null // 🔒 disabled
+                                      : _getVerse,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blueAccent,
                                     foregroundColor: Colors.white,
-                                    elevation: 2,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                      horizontal: 25,
                                     ),
                                   ),
                                   child: const Text(
@@ -503,7 +560,7 @@ Widget build(BuildContext context) {
 
                       const SizedBox(height: 24),
 
-                      // 📖 Verse display card
+                      
                       if (currentVerse != null)
                         AnimatedSwitcher(
                         duration: const Duration(milliseconds: 400),
@@ -533,7 +590,7 @@ Widget build(BuildContext context) {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Text(
-                                  "Your verse for this moment",
+                                  "There's a verse and video below for this moment.",
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 13,
@@ -564,7 +621,6 @@ Widget build(BuildContext context) {
                                 ),
                                 const SizedBox(height: 16),
 
-                                // Check if there's a video URL and display the player if available
                                 if (currentVerse!.videoUrl != null && currentVerse!.videoUrl!.isNotEmpty)
                                 
                                 Container(
@@ -572,7 +628,6 @@ Widget build(BuildContext context) {
                                   child: VideoPlayerScreen(videoUrl: currentVerse!.videoUrl!),
                                 ),
 
-                                // 🔘 Buttons: Copy, Share, Save
                                 Wrap(
                                   alignment: WrapAlignment.center,
                                   spacing: 10,
@@ -679,55 +734,100 @@ class SavedVersesPage extends StatelessWidget {
               itemBuilder: (context, index) {
                 final verse = savedVerses[index];
                 return Card(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
-                  elevation: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 10),
-                  child: ListTile(
-                    title: Text(
-                      verse.text,
-                      style: const TextStyle(fontSize: 16),
-                    ),
-                    subtitle: Text(
-                      verse.reference,
-                      style: const TextStyle(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                elevation: 4,
+                margin: const EdgeInsets.symmetric(vertical: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        verse.text,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        verse.reference,
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Colors.blueAccent),
-                    ),
-                    trailing: Wrap(
-                      spacing: 5,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.copy, color: Colors.blue),
-                          onPressed: () {
-                            Clipboard.setData(ClipboardData(
-                                text: "${verse.text} - ${verse.reference}"));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text("Verse copied!")),
-                            );
-                          },
+                          color: Colors.blueAccent,
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.share, color: Colors.green),
-                          onPressed: () {
-                            Share.share("${verse.text} - ${verse.reference}");
-                          },
+                      ),
+
+                      // 🎥 VIDEO BUTTON (only if available)
+                      if (verse.videoUrl != null && verse.videoUrl!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.play_circle_fill),
+                            label: const Text("Watch Video"),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.deepPurple,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => Scaffold(
+                                    appBar: AppBar(title: const Text("Verse Video")),
+                                    body: Center(
+                                      child: VideoPlayerScreen(
+                                        videoUrl: verse.videoUrl!,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => onDeleteVerse(verse.id!),
-                        ),
-                      ],
-                    ),
+
+                      const SizedBox(height: 8),
+
+                      // 🔘 ACTION BUTTONS
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.copy, color: Colors.blue),
+                            onPressed: () {
+                              Clipboard.setData(
+                                ClipboardData(
+                                  text: "${verse.text} - ${verse.reference}",
+                                ),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("Verse copied!")),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.share, color: Colors.green),
+                            onPressed: () {
+                              Share.share("${verse.text} - ${verse.reference}");
+                            },
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => onDeleteVerse(verse.id!),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                );
+                ),
+              );
+
               },
             ),
       ),
     );
   }
 }
-
-
-
-// ----------------- CHAT PAGE -----------------

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:verseaid/db_helper.dart';  // Make sure to import your DBHelper for saving feedback.
+import 'package:verseaid/db_helper.dart';
 import 'package:verseaid/main.dart';
-import 'package:verseaid/models/feedback.dart' as material;  // Import Feedback model.
+import 'package:verseaid/models/feedback.dart' as material;
 
 class FeedbackPage extends StatefulWidget {
   const FeedbackPage({super.key});
@@ -13,25 +13,23 @@ class FeedbackPage extends StatefulWidget {
 class _FeedbackPageState extends State<FeedbackPage> {
   final TextEditingController _feedbackController = TextEditingController();
 
-  // Function to handle feedback submission
+  
   void _submitFeedback() async {
     if (_feedbackController.text.isNotEmpty) {
-      // Create feedback object
+      
       material.Feedback feedback = material.Feedback(
         feedbackText: _feedbackController.text,
         timestamp: DateTime.now(),
       );
-      // Save the feedback to the database
+      
       await DBHelper.saveFeedback(feedback);
 
-      // Show success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Thank you for your feedback!")),
       );
-      // Clear the feedback field
+      
       _feedbackController.clear();
     } else {
-      // Show error message if feedback is empty
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Please enter some feedback.")),
       );
@@ -45,19 +43,19 @@ class _FeedbackPageState extends State<FeedbackPage> {
         title: const Text(
           "Your Feedback",
           style: TextStyle(
-            fontWeight: FontWeight.bold, // Makes the title bold
+            fontWeight: FontWeight.bold, 
           ),
         ),
         centerTitle: true,
       ),
 
-      body: VerseAidBackground(  // Applying the existing background.
+      body: VerseAidBackground(  
         child: Padding(
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
               const Text(
-                "We'd love to hear your thoughts!", // Message to prompt user for feedback
+                "We'd love to hear your thoughts!", 
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -66,7 +64,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
               const SizedBox(height: 10),
               TextField(
                 controller: _feedbackController,
-                maxLines: 4, // Allow the user to enter multiline feedback
+                maxLines: 4, 
                 decoration: InputDecoration(
                   hintText: "Enter your feedback...",
                   border: OutlineInputBorder(
@@ -77,7 +75,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                 ),
               ),
               const SizedBox(height: 20),
-              // Feedback Button styled like Home page button
+              
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(

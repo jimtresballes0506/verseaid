@@ -2,10 +2,10 @@ class Verse {
   final int? id;
   final String text;
   final String reference;
+  final String? videoUrl;
 
-  Verse({this.id, required this.text, required this.reference});
+  Verse({this.id, required this.text, required this.reference, this.videoUrl,});
 
-  // Convert DB row → Verse object
   factory Verse.fromMap(Map<String, dynamic> map) {
     return Verse(
       id: map['id'] as int?,
@@ -14,7 +14,6 @@ class Verse {
     );
   }
 
-  // Convert Verse → DB row
   Map<String, dynamic> toMap() {
     return {
       'id': id,
